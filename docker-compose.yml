@@ -1,0 +1,20 @@
+services:
+  tor-proxy:
+    build: .
+    container_name: universal-tor-proxy
+    restart: unless-stopped
+    ports:
+      - "9050:9050"   # SOCKS5
+      - "8080:8080"   # panel
+    volumes:
+      - tor-data:/data
+    mem_limit: 512m
+    # environment:
+    #   HOST_IP: 192.168.1.10          # override displayed SOCKS5 address
+    #   BRIDGES_IN_TORRC: "8"
+    #   CHECK_INTERVAL_MIN: "60"
+    #   PULL_INTERVAL_H: "24"
+    #   SOURCES: "https://example.com/my-bridges.txt,https://..."
+
+volumes:
+  tor-data:
