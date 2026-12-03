@@ -7,15 +7,28 @@ SOCKS5-прокси через Tor с автоматическим подбор�
 
 ## Быстрый старт
 
+Скопируйте целиком в командную строку (нужен только Docker с git):
+
 ```sh
-docker build -t universal-tor-proxy .
+git clone https://github.com/StannisMod/universal-tor-proxy.git && \
+cd universal-tor-proxy && \
+docker build -t universal-tor-proxy . && \
 docker run -d --name tor-proxy --restart unless-stopped \
   -p 9050:9050 -p 8080:8080 \
   -v tor-data:/data --memory 512m \
   universal-tor-proxy
 ```
 
-или `docker compose up -d --build`.
+или через compose:
+
+```sh
+git clone https://github.com/StannisMod/universal-tor-proxy.git && \
+cd universal-tor-proxy && \
+docker compose up -d --build
+```
+
+Через несколько минут (первичный подбор мостов) откройте панель
+`http://<IP-хоста>:8080` и заберите оттуда адрес SOCKS5.
 
 - **SOCKS5**: `socks5://<IP-хоста>:9050` (адрес также показан на панели)
 - **Панель**: `http://<IP-хоста>:8080` — статус, активные мосты, пул,
