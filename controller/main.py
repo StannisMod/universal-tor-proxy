@@ -36,7 +36,7 @@ STATUS_RU = {
     "OK": "OK",
     "DEGRADED": "Частичная деградация",
     "RECOVERING": "Восстановление…",
-    "TOTAL_BLOCK": "TOR тотально заблокирован",
+    "TOTAL_BLOCK": "Нет доступных мостов",
     "STARTING": "Запуск…",
 }
 
@@ -152,7 +152,7 @@ class App:
             for k in retry:
                 self.pool.set_status(k, "new")
             if retry:
-                self.event(f"Второй шанс для {len(retry)} ранее заблокированных мостов")
+                self.event(f"Повторная проверка {len(retry)} ранее недоступных мостов")
                 cand = self.pool.candidates(exclude_keys=set(self.active_keys))
         if not cand:
             self.event("Нет кандидатов в пуле")
@@ -233,16 +233,16 @@ class App:
         dead = [k for k, ok in results if not ok]
         for k in dead:
             self.active_keys.remove(k)
-            self.event(f"Мост заблокирован: {short_bridge(self.pool.bridges[k]['line'])}")
+            self.event(f"Мост недоступен: {short_bridge(self.pool.bridges[k]['line'])}")
 
         await self.refill_active()
         if not self.active_keys:
-            self.event("Все мосты пула заблокированы — внеочередной пулл источников")
+            self.event("Все мосты пула недоступны — внеочередной пулл источников")
             await self.pull_sources()
             await self.refill_active()
         if not self.active_keys:
             self.status = "TOTAL_BLOCK"
-            self.event("TOR тотально заблокирован")
+            self.event("Нет доступных мостов")
             return
         await self.apply_active()
         if await self.tor.session_alive(timeout=40):
