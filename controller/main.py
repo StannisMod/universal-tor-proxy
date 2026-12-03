@@ -163,7 +163,8 @@ class App:
 
         async def pre(b):
             async with sem_tcp:
-                return b, await tcp_check(self.pool.bridges[b]["addr"])
+                rec = self.pool.bridges[b]
+                return b, await tcp_check(rec.get("probe") or rec["addr"])
 
         results = await asyncio.gather(*(pre(b) for b in cand[:200]))
         alive = [b for b, ok in results if ok]
@@ -367,7 +368,7 @@ async def handle_index(request: web.Request):
     host = HOST_IP or request.host.split(":")[0]
     active_rows = "".join(
         "<tr><td>{t}</td><td>{a}</td><td>{s}</td><td>{ok}</td></tr>".format(
-            t=b["type"], a=b["addr"], s=b["status"], ok=fmt_ts(b.get("last_ok"))
+            t=b["type"], a=b.get("probe") or b["addr"], s=b["status"], ok=fmt_ts(b.get("last_ok"))
         )
         for b in (app.pool.bridges.get(k) for k in app.active_keys)
         if b

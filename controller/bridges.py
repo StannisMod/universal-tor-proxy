@@ -11,6 +11,22 @@ TYPES = ("webtunnel", "obfs4", "vanilla")
 TYPE_PRIORITY = {"webtunnel": 0, "obfs4": 1, "vanilla": 2}
 
 
+URL_RE = re.compile(r"url=(\S+)")
+
+
+def probe_addr(btype: str, addr: str, line: str) -> str:
+    """Address to TCP-prefilter. For webtunnel the bridge address is often a
+    placeholder (RFC 3849 2001:db8::/32) and the real endpoint lives in url=."""
+    if btype == "webtunnel":
+        m = URL_RE.search(line)
+        if m:
+            from urllib.parse import urlparse
+            u = urlparse(m.group(1))
+            if u.hostname:
+                return f"[{u.hostname}]:{u.port or 443}"
+    return addr
+
+
 def parse_line(raw: str):
     """Parse a tor bridge line. Returns dict or None."""
     line = raw.strip()
@@ -33,6 +49,7 @@ def parse_line(raw: str):
         "type": btype,
         "fingerprint": fp.upper(),
         "addr": addr,
+        "probe": probe_addr(btype, addr, line),
     }
 
 
@@ -63,6 +80,9 @@ class Pool:
                 data = json.load(f)
             self.bridges = data.get("bridges", {})
             self.sources = data.get("sources", {})
+            # migrate records created by older versions
+            for b in self.bridges.values():
+                b.setdefault("probe", probe_addr(b["type"], b["addr"], b["line"]))
         except (OSError, ValueError):
             pass
 

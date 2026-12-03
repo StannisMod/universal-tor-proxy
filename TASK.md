@@ -101,6 +101,11 @@ raw GitHub ──(раз в 24ч / вне очереди)──> bridge pool (st
 
 ## Тест моста (bootstrap-test)
 
+Особенность webtunnel: адрес моста в bridge line часто является
+заглушкой из документационного диапазона RFC 3849 (`2001:db8::/32`),
+реальный endpoint — в параметре `url=`. Поэтому TCP-префильтр (и
+отображение на панели) для webtunnel использует хост из `url=`.
+
 Временный tor-процесс: отдельный DataDirectory в tmpfs, случайные
 SOCKS/Control порты на 127.0.0.1, один тестируемый мост, `FetchDirInfoEarly`,
 ожидание `BOOTSTRAP PROGRESS=100` по ControlPort (stem, async), таймаут 60 с,
